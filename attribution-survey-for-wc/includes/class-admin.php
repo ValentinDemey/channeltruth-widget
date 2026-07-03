@@ -197,6 +197,7 @@ class Admin {
 	 * page load never blocks on the external API.
 	 */
 	private function render_dashboard_tab() {
+		$this->render_quota_notice();
 		?>
 		<div class="aswc-dashboard" data-aswc-connected="<?php echo esc_attr( Plugin::is_connected() ? '1' : '0' ); ?>">
 			<div class="aswc-period-selector">
@@ -250,6 +251,66 @@ class Admin {
 			</table>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Shows a warning banner on the Dashboard tab when the Free plan's
+	 * monthly response quota has been reached, with the reset date and
+	 * an upgrade link.
+	 */
+	private function render_quota_notice() {
+		$quota = $this->get_quota_status();
+		if ( ! $quota || empty( $quota['quota_reached'] ) ) {
+			return;
+		}
+
+		$reset_date = ! empty( $quota['resets_at'] )
+			? date_i18n( get_option( 'date_format' ), strtotime( $quota['resets_at'] ) )
+			: '';
+
+		$upgrade_link = sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( function_exists( __NAMESPACE__ . '\\aswc_fs' ) ? aswc_fs()->get_upgrade_url() : admin_url( 'admin.php?page=aswc-attribution-survey-pricing' ) ),
+			esc_html__( 'Upgrade to Pro', 'attribution-survey-for-wc' )
+		);
+
+		printf(
+			'<div class="notice notice-warning inline"><p>%s</p></div>',
+			sprintf(
+				/* translators: 1: monthly response limit, 2: quota reset date, 3: "Upgrade to Pro" link. */
+				esc_html__( 'You\'ve reached your Free plan limit of %1$d responses this month. New responses won\'t be recorded until the quota resets on %2$s. %3$s for unlimited responses.', 'attribution-survey-for-wc' ),
+				(int) $quota['monthly_limit'],
+				esc_html( $reset_date ),
+				$upgrade_link
+			)
+		);
+	}
+
+	/**
+	 * Fetches (and caches for 15 minutes) this site's quota status from
+	 * the attribution API.
+	 *
+	 * @return array|null Null if not connected or the API call failed.
+	 */
+	private function get_quota_status() {
+		$cached = get_transient( 'aswc_quota_status' );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
+		if ( ! Plugin::is_connected() ) {
+			return null;
+		}
+
+		$client = new Api_Client();
+		$result = $client->get_quota();
+
+		if ( is_wp_error( $result ) ) {
+			return null;
+		}
+
+		set_transient( 'aswc_quota_status', $result, 15 * MINUTE_IN_SECONDS );
+		return $result;
 	}
 
 	/**
@@ -360,11 +421,33 @@ class Admin {
 		<hr />
 
 		<h2><?php esc_html_e( 'Data export', 'attribution-survey-for-wc' ); ?></h2>
-		<p>
-			<a href="<?php echo esc_url( $export_url ); ?>" class="button">
-				<?php esc_html_e( 'Download CSV (last 30 days)', 'attribution-survey-for-wc' ); ?>
-			</a>
-		</p>
+		<?php if ( Plugin::is_pro() ) : ?>
+			<p>
+				<a href="<?php echo esc_url( $export_url ); ?>" class="button">
+					<?php esc_html_e( 'Download CSV (last 30 days)', 'attribution-survey-for-wc' ); ?>
+				</a>
+			</p>
+		<?php else : ?>
+			<p>
+				<button type="button" class="button" disabled="disabled" aria-disabled="true">
+					🔒 <?php esc_html_e( 'Download CSV (last 30 days)', 'attribution-survey-for-wc' ); ?>
+				</button>
+				<span class="aswc-pro-badge"><?php esc_html_e( 'PRO', 'attribution-survey-for-wc' ); ?></span>
+			</p>
+			<p class="description">
+				<?php
+				printf(
+					/* translators: %s: link to the upgrade/pricing page. */
+					esc_html__( 'CSV export is a Pro feature. %s to unlock it.', 'attribution-survey-for-wc' ),
+					sprintf(
+						'<a href="%s">%s</a>',
+						esc_url( function_exists( __NAMESPACE__ . '\\aswc_fs' ) ? aswc_fs()->get_upgrade_url() : admin_url( 'admin.php?page=aswc-attribution-survey-pricing' ) ),
+						esc_html__( 'Upgrade to Pro', 'attribution-survey-for-wc' )
+					)
+				);
+				?>
+			</p>
+		<?php endif; ?>
 
 		<h2><?php esc_html_e( 'Danger zone', 'attribution-survey-for-wc' ); ?></h2>
 		<p><?php esc_html_e( 'Permanently deletes every survey response and daily rollup this site has sent to the attribution API. This cannot be undone.', 'attribution-survey-for-wc' ); ?></p>
@@ -469,6 +552,20 @@ class Admin {
 		}
 		check_admin_referer( 'aswc_export_csv' );
 
+		if ( ! Plugin::is_pro() ) {
+			wp_die(
+				sprintf(
+					/* translators: %s: link to the upgrade/pricing page. */
+					esc_html__( 'CSV export is a Pro feature. %s to unlock it.', 'attribution-survey-for-wc' ),
+					sprintf(
+						'<a href="%s">%s</a>',
+						esc_url( function_exists( __NAMESPACE__ . '\\aswc_fs' ) ? aswc_fs()->get_upgrade_url() : admin_url( 'admin.php?page=aswc-attribution-survey-pricing' ) ),
+						esc_html__( 'Upgrade to Pro', 'attribution-survey-for-wc' )
+					)
+				)
+			);
+		}
+
 		$from = isset( $_GET['from'] ) ? sanitize_text_field( wp_unslash( $_GET['from'] ) ) : gmdate( 'Y-m-d', strtotime( '-30 days' ) );
 		$to   = isset( $_GET['to'] ) ? sanitize_text_field( wp_unslash( $_GET['to'] ) ) : gmdate( 'Y-m-d' );
 
@@ -487,6 +584,9 @@ class Admin {
 		}
 
 		$status = wp_remote_retrieve_response_code( $response );
+		if ( 402 === $status ) {
+			wp_die( esc_html__( 'The attribution API reports this site is not on a Pro plan. If you just upgraded, wait a minute and try again.', 'attribution-survey-for-wc' ) );
+		}
 		if ( $status < 200 || $status >= 300 ) {
 			wp_die( esc_html__( 'The attribution API could not generate the export.', 'attribution-survey-for-wc' ) );
 		}

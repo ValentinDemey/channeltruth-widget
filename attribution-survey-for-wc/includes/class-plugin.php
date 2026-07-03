@@ -52,6 +52,8 @@ class Plugin {
 		add_action( 'admin_notices', array( $this, 'connection_notice' ) );
 		add_action( 'admin_post_aswc_retry_connection', array( $this, 'handle_retry_connection' ) );
 
+		add_action( 'admin_init', array( $this, 'maybe_sync_pending_plan' ) );
+
 		( new Survey_Renderer() )->hooks();
 		( new Admin() )->hooks();
 		( new Rest_Proxy() )->hooks();
@@ -118,6 +120,54 @@ class Plugin {
 	}
 
 	/**
+	 * Whether this site currently has access to Pro features.
+	 *
+	 * Uses can_use_premium_code() rather than is_paying() on purpose:
+	 * it also returns true during an active trial, which is exactly
+	 * when a merchant should see Pro features unlocked.
+	 *
+	 * @return bool
+	 */
+	public static function is_pro() {
+		return function_exists( __NAMESPACE__ . '\\aswc_fs' ) && aswc_fs()->can_use_premium_code();
+	}
+
+	/**
+	 * Pushes the current Freemius plan (free/pro) to the attribution API.
+	 *
+	 * Silently no-ops if the site isn't connected yet — the next
+	 * successful registration call syncs the plan on its own (see
+	 * attempt_registration()).
+	 */
+	public function sync_plan_to_api() {
+		if ( ! self::is_connected() ) {
+			return;
+		}
+
+		$client = new Api_Client();
+		$client->update_plan( self::is_pro() ? 'pro' : 'free' );
+	}
+
+	/**
+	 * Runs the deferred plan sync flagged by aswc_flag_plan_sync().
+	 *
+	 * Freemius can fire `after_license_change` very early in the request
+	 * (before our own plugins_loaded bootstrap has registered anything),
+	 * so instead of reacting to that action directly we just flip an
+	 * option flag as early as possible (see the main plugin file) and
+	 * process it here on the next admin_init, once the full plugin
+	 * (including Api_Client) is safely loaded.
+	 */
+	public function maybe_sync_pending_plan() {
+		if ( ! get_option( 'aswc_plan_sync_pending' ) ) {
+			return;
+		}
+
+		delete_option( 'aswc_plan_sync_pending' );
+		$this->sync_plan_to_api();
+	}
+
+	/**
 	 * Registers the site with the external API if not already connected.
 	 *
 	 * Runs on admin_init rather than plugin activation so it has full
@@ -157,6 +207,8 @@ class Plugin {
 		update_option( 'aswc_hmac_secret', sanitize_text_field( $result['hmac_secret'] ), false );
 		update_option( 'aswc_connection_status', 'connected', false );
 		delete_transient( self::REGISTRATION_LOCK_TRANSIENT );
+
+		$this->sync_plan_to_api();
 
 		return true;
 	}

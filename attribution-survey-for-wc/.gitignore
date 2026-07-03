@@ -1,4 +1,5 @@
-/vendor/
+/vendor/*
+!/vendor/freemius/
 /node_modules/
 .wp-env.json
 .wp-env.override.json

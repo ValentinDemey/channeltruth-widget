@@ -121,6 +121,29 @@ class Api_Client {
 	}
 
 	/**
+	 * Pushes this site's current plan (free/pro) to the attribution API.
+	 *
+	 * Called whenever the Freemius license status changes, so quota and
+	 * feature enforcement on the API side (CSV export, response quota)
+	 * stays in sync with what the merchant actually paid for.
+	 *
+	 * @param string $plan Either 'free' or 'pro'.
+	 * @return array|\WP_Error
+	 */
+	public function update_plan( $plan ) {
+		return $this->request( 'PATCH', '/v1/sites/plan', array( 'plan' => $plan ), true );
+	}
+
+	/**
+	 * Fetches this site's free-plan monthly response quota usage.
+	 *
+	 * @return array|\WP_Error {plan, responses_this_month, monthly_limit, quota_reached, resets_at}
+	 */
+	public function get_quota() {
+		return $this->request( 'GET', '/v1/sites/quota', array(), true );
+	}
+
+	/**
 	 * Streams the CSV export for a date range from the API.
 	 *
 	 * Unlike the other methods this returns the raw wp_remote_get()
