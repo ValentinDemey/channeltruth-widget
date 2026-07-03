@@ -1,0 +1,155 @@
+/**
+ * ChannelTruth (Attribution Survey for WooCommerce) — wp-admin screen styles.
+ *
+ * Scoped under .aswc-wrap so nothing here leaks onto other wp-admin
+ * pages, and built on top of core admin styling (form-table, buttons,
+ * wp-list-table) rather than reimplementing it.
+ */
+
+.aswc-wrap .aswc-tagline {
+	margin: -0.5rem 0 1rem;
+	color: #646970;
+	font-size: 0.95rem;
+}
+
+.aswc-wrap .aswc-tab-content {
+	margin-top: 1.5rem;
+}
+
+.aswc-period-selector {
+	margin-bottom: 1rem;
+}
+
+.aswc-period-selector label {
+	font-weight: 600;
+	margin-right: 0.5rem;
+}
+
+.aswc-cards {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.aswc-card {
+	flex: 1 1 200px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 1rem 1.25rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.aswc-card-label {
+	font-size: 0.85rem;
+	color: #646970;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.aswc-card-value {
+	font-size: 1.8rem;
+	font-weight: 600;
+	line-height: 1.1;
+}
+
+.aswc-charts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+	margin-bottom: 1.5rem;
+}
+
+.aswc-chart-box {
+	flex: 1 1 380px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 1rem 1.25rem;
+}
+
+.aswc-chart-box h2 {
+	margin-top: 0;
+	font-size: 1rem;
+}
+
+.aswc-chart-box canvas {
+	max-width: 100%;
+}
+
+.aswc-channel-table {
+	margin-top: 1rem;
+}
+
+.aswc-options-repeater,
+#aswc-options-repeater {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	max-width: 640px;
+}
+
+.aswc-option-row {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.aswc-option-row input[type="text"] {
+	flex: 1 1 auto;
+}
+
+.aswc-delete-data {
+	color: #b32d2e;
+	border-color: #b32d2e;
+}
+
+.aswc-delete-data:hover {
+	color: #fff;
+	background: #b32d2e;
+}
+
+.aswc-settings-layout {
+	display: flex;
+	align-items: flex-start;
+	gap: 2.5rem;
+	flex-wrap: wrap;
+}
+
+.aswc-settings-form-col {
+	flex: 1 1 480px;
+	min-width: 0;
+}
+
+.aswc-settings-preview-col {
+	flex: 0 1 360px;
+	min-width: 280px;
+	position: sticky;
+	top: 46px;
+}
+
+.aswc-settings-preview-col h2 {
+	margin-bottom: 0.25rem;
+}
+
+.aswc-preview-frame {
+	background: #f0f0f1;
+	border: 1px dashed #c3c4c7;
+	border-radius: 4px;
+	padding: 1.5rem;
+}
+
+.aswc-preview-frame .aswc-survey-widget {
+	margin: 0;
+	max-width: none;
+}
+
+.aswc-preview-empty,
+.aswc-preview-disabled {
+	margin: 0;
+	color: #646970;
+	font-style: italic;
+}

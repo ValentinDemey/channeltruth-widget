@@ -1,0 +1,135 @@
+/**
+ * ChannelTruth (Attribution Survey for WooCommerce) — front-end widget styles.
+ *
+ * Deliberately minimal and theme-neutral: colors are exposed as CSS
+ * custom properties on .aswc-survey-widget so a theme/child-theme can
+ * override them, and everything else (spacing, radius, font size)
+ * inherits from the surrounding page as much as possible.
+ */
+
+.aswc-survey-widget {
+	--aswc-gap: 0.6rem;
+	--aswc-radius: 6px;
+	--aswc-border-color: rgba(0, 0, 0, 0.15);
+	--aswc-bg: rgba(0, 0, 0, 0.02);
+	--aswc-accent: #2271b1;
+	--aswc-accent-contrast: #fff;
+	--aswc-font-size: 0.95rem;
+
+	box-sizing: border-box;
+	max-width: 480px;
+	margin: 1.5rem 0;
+	padding: 1rem 1.25rem;
+	border: 1px solid var(--aswc-border-color);
+	border-radius: var(--aswc-radius);
+	background: var(--aswc-bg);
+	color: inherit;
+	font-size: var(--aswc-font-size);
+	line-height: 1.4;
+}
+
+@media (prefers-color-scheme: dark) {
+	.aswc-survey-widget {
+		--aswc-border-color: rgba(255, 255, 255, 0.2);
+		--aswc-bg: rgba(255, 255, 255, 0.04);
+		--aswc-accent: #6bb3f2;
+		--aswc-accent-contrast: #0b1520;
+	}
+}
+
+.aswc-survey-widget *,
+.aswc-survey-widget *::before,
+.aswc-survey-widget *::after {
+	box-sizing: inherit;
+}
+
+.aswc-survey-question {
+	margin: 0 0 0.75rem;
+	font-size: var(--aswc-font-size);
+	font-weight: 600;
+}
+
+.aswc-survey-options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aswc-gap);
+}
+
+.aswc-survey-option {
+	cursor: pointer;
+	border: 1px solid var(--aswc-border-color);
+	background: transparent;
+	color: inherit;
+	padding: 0.5rem 0.9rem;
+	border-radius: 999px;
+	font-size: inherit;
+	font-family: inherit;
+	line-height: 1.2;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.aswc-survey-option:hover {
+	border-color: var(--aswc-accent);
+}
+
+.aswc-survey-option:focus-visible {
+	outline: 2px solid var(--aswc-accent);
+	outline-offset: 2px;
+}
+
+.aswc-survey-option:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.aswc-survey-other {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+
+.aswc-survey-other-input {
+	flex: 1 1 180px;
+	padding: 0.5rem 0.65rem;
+	border: 1px solid var(--aswc-border-color);
+	border-radius: var(--aswc-radius);
+	font-size: inherit;
+	font-family: inherit;
+	color: inherit;
+	background: transparent;
+}
+
+.aswc-survey-other-input:focus-visible {
+	outline: 2px solid var(--aswc-accent);
+	outline-offset: 1px;
+}
+
+.aswc-survey-other-submit {
+	padding: 0.5rem 1rem;
+	border: 1px solid var(--aswc-accent);
+	border-radius: var(--aswc-radius);
+	background: var(--aswc-accent);
+	color: var(--aswc-accent-contrast);
+	font-size: inherit;
+	font-family: inherit;
+	cursor: pointer;
+}
+
+.aswc-survey-other-submit:disabled,
+.aswc-survey-other-input:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.aswc-survey-thanks {
+	margin: 0;
+	font-size: var(--aswc-font-size);
+}
+
+@media (max-width: 480px) {
+	.aswc-survey-widget {
+		max-width: 100%;
+		padding: 0.85rem 1rem;
+	}
+}
